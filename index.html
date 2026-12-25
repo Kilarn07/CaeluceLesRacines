@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caeluce — Les Racines : Dix ans au pied de la Fleur-Monde</title>
+<style>
+  :root {
+    --fond: #1a1a2e;
+    --fond-carte: #16213e;
+    --accent-or: #d4af37;
+    --accent-vert: #4a7c59;
+    --accent-violet: #6b4c8a;
+    --texte: #e8e4d8;
+    --texte-secondaire: #a8a29e;
+    --danger: #c94c4c;
+    --succes: #5cb85c;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f1a 100%);
+    color: var(--texte);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* ===== ÉCRAN TITRE ===== */
+  #ecran-titre {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  #ecran-titre h1 {
+    font-size: 3.5em;
+    color: var(--accent-or);
+    text-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+    margin-bottom: 10px;
+  }
+  #ecran-titre h2 {
+    font-size: 1.5em;
+    color: var(--accent-vert);
+    font-weight: normal;
+    margin-bottom: 40px;
+  }
+  #ecran-titre .intro {
+    max-width: 600px;
+    margin: 0 auto 40px;
+    line-height: 1.8;
+    color: var(--texte-secondaire);
+    font-size: 1.1em;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent-or), #b8952e);
+    color: #1a1a2e;
+    border: none;
+    padding: 18px 50px;
+    font-size: 1.3em;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-start:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+  }
+
+  /* ===== HUD ===== */
+  #hud {
+    display: none;
+    background: var(--fond-carte);
+    border: 1px solid var(--accent-violet);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .hud-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+  }
+  .hud-item { text-align: center; }
+  .hud-label {
+    font-size: 0.8em;
+    color: var(--texte-secondaire);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+  }
+  .hud-valeur {
+    font-size: 1.8em;
+    font-weight: bold;
+  }
+  .valeur-or { color: var(--accent-or); }
+  .valeur-vert { color: var(--accent-vert); }
+  .valeur-violet { color: #a78bda; }
+
+  /* ===== ZONE DE JEU ===== */
+  #zone-jeu { display: none; }
+  .panneaux {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 800px) { .panneaux { grid-template-columns: 1fr; } }
+
+  .panneau {
+    background: var(--fond-carte);
+    border: 1px solid var(--accent-violet);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .panneau h3 {
+    color: var(--accent-or);
+    margin-bottom: 15px;
+    font-size: 1.2em;
+    border-bottom: 1px solid var(--accent-violet);
+    padding-bottom: 10px;
+  }
+
+  /* ===== ACTIONS ===== */
+  .action {
+    display: block;
+    width: 100%;
+    background: var(--fond);
+    border: 1px solid var(--accent-vert);
+    color: var(--texte);
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1em;
+    text-align: left;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .action:hover:not(:disabled) {
+    background: #252545;
+    border-color: var(--accent-or);
+  }
+  .action:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .action .cout {
+    float: right;
+    color: var(--accent-or);
+    font-size: 0.85em;
+  }
+  .action .desc {
+    display: block;
+    font-size: 0.8em;
+    color: var(--texte-secondaire);
+    margin-top: 4px;
+  }
+
+  /* ===== JOURNAL ===== */
+  #journal {
+    max-height: 400px;
+    overflow-y: auto;
+    font-size: 0.95em;
+    line-height: 1.6;
+  }
+  #journal .entree {
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(107, 76, 138, 0.3);
+  }
+  #journal .entree:last-child { border-bottom: none; }
+  #journal .tour-num {
+    color: var(--accent-violet);
+    font-size: 0.8em;
+    text-transform: uppercase;
+  }
+  .gain { color: var(--succes); }
+  .perte { color: var(--danger); }
+  .evenement { color: var(--accent-or); font-style: italic; }
+
+  /* ===== BOUTON FIN DE TOUR ===== */
+  #btn-fin-tour {
+    display: none;
+    width: 100%;
+    margin-top: 20px;
+    background: linear-gradient(135deg, var(--accent-violet), #4a3568);
+    color: var(--texte);
+    border: none;
+    padding: 16px;
+    font-size: 1.1em;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 8px;
+    font-weight: bold;
+  }
+  #btn-fin-tour:hover { box-shadow: 0 0 20px rgba(107, 76, 138, 0.5); }
+
+  /* ===== ÉCRAN FINAL ===== */
+  #ecran-final {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  #ecran-final h1 {
+    font-size: 2.5em;
+    color: var(--accent-or);
+    margin-bottom: 20px;
+  }
+  #ecran-final .score {
+    font-size: 4em;
+    color: var(--accent-vert);
+    font-weight: bold;
+    margin: 30px 0;
+    text-shadow: 0 0 30px rgba(74, 124, 89, 0.5);
+  }
+  #ecran-final .titre-score {
+    font-size: 1.5em;
+    color: var(--accent-violet);
+    margin-bottom: 30px;
+  }
+  #ecran-final .stats-finales {
+    max-width: 400px;
+    margin: 0 auto 40px;
+    line-height: 2;
+    color: var(--texte-secondaire);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ÉCRAN TITRE -->
+  <div id="ecran-titre">
+    <h1>Caeluce</h1>
+    <h2>· Les Racines · Dix ans au pied de la Fleur-Monde ·</h2>
+    <p class="intro">
+      Caeluce vient d'accomplir sa migration et de poser ses pétales sur le nouveau tronc.
+      Les Racines sortent de terre : des milliers de travailleurs rejoignent le pied de la Fleur-Monde
+      pour bâtir la région pendant les dix prochaines années.<br><br>
+      <em>Incarnez l'un de ces travailleurs. Vous avez 10 ans (40 trimestres) pour bâtir votre atelier,
+      recruter des assistants et forger votre renommée. Au bout de ces dix ans, Caeluce s'envolera
+      à nouveau... et votre score de renommée entrera dans la légende des Racines.</em>
+    </p>
+    <button class="btn-start" onclick="demarrer()">Commencer les travaux des Racines</button>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-grid">
+      <div class="hud-item">
+        <div class="hud-label">Année</div>
+        <div class="hud-valeur valeur-or" id="hud-annee">1 / 10</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Trimestre</div>
+        <div class="hud-valeur valeur-or" id="hud-trimestre">1 / 4</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Renommée</div>
+        <div class="hud-valeur valeur-vert" id="hud-renommée">0</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Richesse</div>
+        <div class="hud-valeur valeur-or" id="hud-richesse">50</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Assistants</div>
+        <div class="hud-valeur valeur-violet" id="hud-assistants">0</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Atelier</div>
+        <div class="hud-valeur valeur-violet" id="hud-atelier">1</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">Points d'action</div>
+        <div class="hud-valeur valeur-or" id="hud-pa">3</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZONE DE JEU -->
+  <div id="zone-jeu">
+    <div class="panneaux">
+      <div class="panneau">
+        <h3>Actions du trimestre</h3>
+        <div id="liste-actions"></div>
+      </div>
+      <div class="panneau">
+        <h3>Chronique des Racines</h3>
+        <div id="journal"></div>
+      </div>
+    </div>
+    <button id="btn-fin-tour" onclick="finTour()">Passer au trimestre suivant →</button>
+  </div>
+
+  <!-- ÉCRAN FINAL -->
+  <div id="ecran-final">
+    <h1>Caeluce s'envole...</h1>
+    <p class="intro" style="color:var(--texte-secondaire); margin-bottom:20px;">
+      Dix ans se sont écoulés. La Fleur-Monde quitte les Racines pour un nouveau tronc,
+      et les travailleurs se dispersent vers d'autres horizons. Votre renommée, elle, demeure.
+    </p>
+    <div class="score" id="score-final">0</div>
+    <div class="titre-score" id="titre-score"></div>
+    <div class="stats-finales" id="stats-finales"></div>
+    <button class="btn-start" onclick="location.reload()">Rejouer</button>
+  </div>
+
+</div>
+
+<script>
+// ===== ÉTAT DU JEU =====
+let etat;
+
+const ACTIONS = [
+  {
+    id: 'travailler',
+    nom: "Travailler à l'atelier",
+    coutPA: 1,
+    coutRichesse: 0,
+    desc: "Gagne 10 ◈ (+5 par niveau d'atelier, +3 par assistant) et +1 renommée par niveau d'atelier.",
+    disponible: () => true,
+    exec: () => {
+      const gain = 10 + etat.atelier * 5 + etat.assistants * 3;
+      etat.richesse += gain;
+      etat.renommée += etat.atelier;
+      return `Vous travaillez dur à l'atelier. +${gain} richesse, +${etat.atelier} renommée.`;
+    }
+  },
+  {
+    id: 'recruter',
+    nom: 'Recruter un assistant',
+    coutPA: 1,
+    coutRichesse: 30,
+    desc: "Coûte 30 ◈ et 1 PA. Chaque assistant rapporte +5 ◈ en fin de trimestre et +3 ◈ à chaque travail.",
+    disponible: () => etat.richesse >= 30,
+    exec: () => {
+      etat.assistants++;
+      return `Un nouvel assistant rejoint votre atelier. (${etat.assistants} au total)`;
+    }
+  },
+  {
+    id: 'agrandir',
+    nom: "Agrandir l'atelier",
+    coutPA: 2,
+    coutRichesse: 80,
+    desc: "Coûte 80 ◈ et 2 PA. +1 niveau d'atelier et +5 renommée.",
+    disponible: () => etat.richesse >= 80,
+    exec: () => {
+      etat.atelier++;
+      etat.renommée += 5;
+      return `Votre atelier s'agrandit ! Niveau ${etat.atelier}. +5 renommée.`;
+    }
+  },
+  {
+    id: 'fete',
+    nom: 'Organiser une fête',
+    coutPA: 1,
+    coutRichesse: 40,
+    desc: "Coûte 40 ◈ et 1 PA. +15 renommée. Les Bas-Arts s'en souviendront.",
+    disponible: () => etat.richesse >= 40,
+    exec: () => {
+      etat.renommée += 15;
+      return `Vous organisez une fête somptueuse. +15 renommée.`;
+    }
+  },
+  {
+    id: 'commerce',
+    nom: 'Commercer avec un royaume voisin',
+    coutPA: 1,
+    coutRichesse: 0,
+    desc: "Échange avec la Molgardie, l'Armandor, l'Elianthar, l'Ostran ou le Kael : gain variable en richesse, +2 renommée.",
+    disponible: () => true,
+    exec: () => {
+      const royaumes = [
+        { nom: 'la Molgardie', gain: 15 + Math.floor(Math.random() * 15) },
+        { nom: "l'Armandor", gain: 20 + Math.floor(Math.random() * 20) },
+        { nom: "l'Elianthar", gain: 12 + Math.floor(Math.random() * 12) },
+        { nom: "l'Ostran", gain: 18 + Math.floor(Math.random() * 18) },
+        { nom: 'le Kael', gain: 10 + Math.floor(Math.random() * 25) },
+      ];
+      const r = royaumes[Math.floor(Math.random() * royaumes.length)];
+      etat.richesse += r.gain;
+      etat.renommée += 2;
+      return `Vous commercez avec ${r.nom}. +${r.gain} richesse, +2 renommée.`;
+    }
+  },
+  {
+    id: 'excavations',
+    nom: 'Explorer les Excavations',
+    coutPA: 1,
+    coutRichesse: 0,
+    desc: "Risqué : 30% de filon précieux (+50 à 99 ◈), 30% de minerais (+15 ◈, +3 renommée), sinon rien.",
+    disponible: () => true,
+    exec: () => {
+      const roll = Math.random();
+      if (roll < 0.3) {
+        const gain = 50 + Math.floor(Math.random() * 50);
+        etat.richesse += gain;
+        return `Vous découvrez un filon précieux dans les Excavations ! +${gain} richesse.`;
+      } else if (roll < 0.6) {
+        etat.richesse += 15;
+        etat.renommée += 3;
+        return `Vous rapportez quelques minerais des Excavations. +15 richesse, +3 renommée.`;
+      } else {
+        return `Vous explorez les galeries souterraines... mais ne trouvez rien de concluant.`;
+      }
+    }
+  },
+  {
+    id: 'oeuvre',
+    nom: "Créer une œuvre pour les Racines",
+    coutPA: 2,
+    coutRichesse: 20,
+    desc: "Coûte 20 ◈ et 2 PA. +25 renommée. Votre art marquera les Racines.",
+    disponible: () => etat.richesse >= 20,
+    exec: () => {
+      etat.renommée += 25;
+      return `Votre œuvre est exposée fièrement dans les Bas-Arts. +25 renommée.`;
+    }
+  },
+];
+
+const EVENEMENTS = [
+  { texte: "Un nolas descend du Pied chargé de marchandises Caeluciennes. Vous faites une bonne affaire en revendant.", effet: (e) => { e.richesse += 25; } },
+  { texte: "Le Secor des ordonnateurs visite votre atelier. Votre travail retient son attention.", effet: (e) => { e.renommée += 10; } },
+  { texte: "Une tempête endommage votre toit d'atelier. Réparations nécessaires.", effet: (e) => { e.richesse -= 15; } },
+  { texte: "Des migrants arrivent des royaumes voisins, en quête de travail. Votre réputation attire des candidats.", effet: (e) => { e.renommée += 5; } },
+  { texte: "Le festival des Bas-Arts bat son plein. Vous participez aux célébrations.", effet: (e) => { e.renommée += 8; e.richesse -= 10; } },
+  { texte: "Vous dénichez une pépite de Romandir dans les Excavations. Les artisans de la Fonderie en sont fous.", effet: (e) => { e.richesse += 40; } },
+  { texte: "Un contremaître de Caeluce passe au Pied et admire votre savoir-faire.", effet: (e) => { e.renommée += 7; } },
+  { texte: "Vos assistants ont eu une excellente idée d'organisation. Productivité accrue.", effet: (e) => { e.richesse += 10 + e.assistants * 5; } },
+  { texte: "Un brigand s'en prend à votre atelier. Vous payez des vaillants pour protéger vos biens.", effet: (e) => { e.richesse -= 20; } },
+  { texte: "La Fête de Lumith approche. Les Racines s'animent de musique et de couleurs.", effet: (e) => { e.renommée += 12; } },
+  { texte: "Un marchand errant vous propose un marché juteux en gros.", effet: (e) => { e.richesse += 30; } },
+  { texte: "Les veilleurs observent les palpitations de la Fleur-Monde. La vie des Racines suit son rythme.", effet: () => {} },
+];
+
+const TITRES_SCORE = [
+  { min: 0, titre: "Ouvrier des Racines" },
+  { min: 50, titre: "Artisan Respecté" },
+  { min: 150, titre: "Maître des Bas-Arts" },
+  { min: 300, titre: "Légende des Racines" },
+  { min: 500, titre: "Bâtisseur de la Fleur-Monde" },
+];
+
+function demarrer() {
+  etat = {
+    tour: 1,
+    annee: 1,
+    trimestre: 1,
+    renommée: 0,
+    richesse: 50,
+    assistants: 0,
+    atelier: 1,
+    pa: 3,
+    paMax: 3,
+  };
+  document.getElementById('ecran-titre').style.display = 'none';
+  document.getElementById('hud').style.display = 'block';
+  document.getElementById('zone-jeu').style.display = 'block';
+  document.getElementById('btn-fin-tour').style.display = 'block';
+  journal("Caeluce vient de poser ses pétales sur le nouveau tronc. Les Racines sortent de terre : à vous de bâtir votre place au pied de la Fleur-Monde pour les dix prochaines années.", 'evenement');
+  afficher();
+}
+
+function journal(texte, classe = '') {
+  const j = document.getElementById('journal');
+  const entree = document.createElement('div');
+  entree.className = 'entree';
+  entree.innerHTML = `<span class="tour-num">An ${etat.annee} · T${etat.trimestre}</span><br><span class="${classe}">${texte}</span>`;
+  j.prepend(entree);
+}
+
+function afficher() {
+  document.getElementById('hud-annee').textContent = `${etat.annee} / 10`;
+  document.getElementById('hud-trimestre').textContent = `${etat.trimestre} / 4`;
+  document.getElementById('hud-renommée').textContent = etat.renommée;
+  document.getElementById('hud-richesse').textContent = etat.richesse;
+  document.getElementById('hud-assistants').textContent = etat.assistants;
+  document.getElementById('hud-atelier').textContent = etat.atelier;
+  document.getElementById('hud-pa').textContent = etat.pa;
+
+  const liste = document.getElementById('liste-actions');
+  liste.innerHTML = '';
+  ACTIONS.forEach(action => {
+    const btn = document.createElement('button');
+    btn.className = 'action';
+    const peutPayer = etat.richesse >= action.coutRichesse;
+    const peutPA = etat.pa >= action.coutPA;
+    btn.disabled = !action.disponible() || !peutPayer || !peutPA;
+    btn.innerHTML = `
+      ${action.nom}
+      <span class="cout">${action.coutPA} PA${action.coutRichesse ? ` · ${action.coutRichesse} ◈` : ''}</span>
+      <span class="desc">${action.desc}</span>
+    `;
+    btn.onclick = () => execAction(action);
+    liste.appendChild(btn);
+  });
+}
+
+function execAction(action) {
+  if (etat.pa < action.coutPA || etat.richesse < action.coutRichesse) return;
+  etat.pa -= action.coutPA;
+  etat.richesse -= action.coutRichesse;
+  const resultat = action.exec();
+  etat.richesse = Math.max(0, etat.richesse);
+  journal(resultat, 'gain');
+  afficher();
+}
+
+function finTour() {
+  if (etat.assistants > 0) {
+    const revenu = etat.assistants * 5;
+    etat.richesse += revenu;
+    journal(`Vos assistants ont travaillé en votre absence. +${revenu} richesse.`, 'gain');
+  }
+
+  const ev = EVENEMENTS[Math.floor(Math.random() * EVENEMENTS.length)];
+  const avantR = etat.richesse;
+  const avantRen = etat.renommée;
+  ev.effet(etat);
+  etat.richesse = Math.max(0, etat.richesse);
+  const dR = etat.richesse - avantR;
+  const dRen = etat.renommée - avantRen;
+  const parts = [];
+  if (dR !== 0) parts.push(`${dR > 0 ? '+' : ''}${dR} richesse`);
+  if (dRen !== 0) parts.push(`${dRen > 0 ? '+' : ''}${dRen} renommée`);
+  journal(`⚡ ${ev.texte}${parts.length ? ' (' + parts.join(', ') + ')' : ''}`, 'evenement');
+
+  etat.tour++;
+  etat.trimestre++;
+  if (etat.trimestre > 4) {
+    etat.trimestre = 1;
+    etat.annee++;
+  }
+  etat.pa = etat.paMax;
+
+  if (etat.tour > 40) {
+    finJeu();
+  } else {
+    afficher();
+  }
+}
+
+function finJeu() {
+  document.getElementById('zone-jeu').style.display = 'none';
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('btn-fin-tour').style.display = 'none';
+  document.getElementById('ecran-final').style.display = 'block';
+
+  const score = etat.renommée;
+  document.getElementById('score-final').textContent = score;
+
+  let titre = TITRES_SCORE[0].titre;
+  for (const t of TITRES_SCORE) {
+    if (score >= t.min) titre = t.titre;
+  }
+  document.getElementById('titre-score').textContent = `« ${titre} »`;
+
+  document.getElementById('stats-finales').innerHTML = `
+    Richesse accumulée : ${etat.richesse} ◈<br>
+    Assistants recrutés : ${etat.assistants}<br>
+    Atelier de niveau : ${etat.atelier}
+  `;
+}
+</script>
+</body>
+</html>
